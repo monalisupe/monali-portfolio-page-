@@ -1,0 +1,32 @@
+export const education = [
+  {
+    id: 'be-computer',
+    degree: 'Bachelor of Engineering (Computer Engineering)',
+    institution: "Modern Education Society's Wadia College of Engineering",
+    location: 'Pune, India',
+    period: 'Nov 2022 – June 2026',
+    scoreLabel: 'CGPA',
+    scoreValue: '8.03',
+    primary: true,
+  },
+  {
+    id: 'hsc',
+    degree: 'Higher Secondary Certificate (12th Grade)',
+    institution: 'Nowrosjee Wadia College',
+    location: 'Pune, India',
+    period: 'July 2020 – March 2022',
+    scoreLabel: 'Score',
+    scoreValue: '52.67%',
+    primary: false,
+  },
+  {
+    id: 'ssc',
+    degree: 'Secondary School Certificate (10th Grade)',
+    institution: 'Narayanrao Genba Moze School',
+    location: 'Pune, India',
+    period: 'June 2019 – March 2020',
+    scoreLabel: 'Score',
+    scoreValue: '83.60%',
+    primary: false,
+  },
+]
