@@ -1,38 +1,5 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-# Dependencies
 node_modules/
-
-# Production builds
 dist/
-dist-ssr/
-
-# Environment variables and secrets
 .env
 .env.local
-.env.development.local
-.env.test.local
-.env.production.local
-*.local
-
-# User specified ignored files
-package.json
-package-lock.json
-
-# Editor directories and files
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+.env.*.local
