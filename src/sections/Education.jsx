@@ -1,14 +1,22 @@
-import { GraduationCap, Calendar, MapPin, Award } from 'lucide-react'
+import { Award, Calendar, GraduationCap, MapPin } from 'lucide-react'
 import SectionTitle from '../components/SectionTitle'
+import { useInView } from '../hooks/useInView'
 import { education } from '../data/education'
 
 function Education() {
+  const [sectionRef, isVisible] = useInView()
+
   return (
     <section
       id="education"
+      ref={sectionRef}
       className="py-20 lg:py-28 bg-slate-50/70 dark:bg-slate-900/35 border-y border-slate-200/60 dark:border-slate-800/70"
     >
-      <div className="max-w-5xl mx-auto px-6">
+      <div
+        className={`max-w-5xl mx-auto px-6 transition-all duration-700 ${
+          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+        }`}
+      >
         <SectionTitle
           eyebrow="Academic Background"
           title="Education"
@@ -30,7 +38,7 @@ function Education() {
                   <div
                     className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
                       edu.primary
-                        ? 'bg-gradient-to-br from-purple-600 to-violet-600 text-white shadow-md shadow-purple-600/20'
+                        ? 'bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/20'
                         : 'bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border border-purple-100 dark:border-purple-800/50'
                     }`}
                   >

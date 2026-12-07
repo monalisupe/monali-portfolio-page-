@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Menu, X, Code2, Download, Sun, Moon } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Code2, Download, Moon, Sun, Menu, X } from 'lucide-react'
 import { profile } from '../data/profile'
 
 const navLinks = [
@@ -12,31 +12,49 @@ const navLinks = [
   { name: 'Contact', id: 'contact' },
 ]
 
-function Navbar({ theme, toggleTheme }) {
+function Navbar({ theme, toggleTheme, onDownloadResume }) {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [scrollProgress, setScrollProgress] = useState(0)
   const [activeSection, setActiveSection] = useState('home')
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20)
-
-      const scrollPosition = window.scrollY + 160
-      for (const link of navLinks) {
-        const section = document.getElementById(link.id)
-        if (
-          section &&
-          section.offsetTop <= scrollPosition &&
-          section.offsetTop + section.offsetHeight > scrollPosition
-        ) {
-          setActiveSection(link.id)
-          break
-        }
-      }
+      const top = window.scrollY
+      setScrolled(top > 20)
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight
+      setScrollProgress(docHeight > 0 ? Math.min(100, (top / docHeight) * 100) : 0)
     }
 
+    handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  useEffect(() => {
+    const sections = navLinks
+      .map((link) => document.getElementById(link.id))
+      .filter(Boolean)
+
+    if (sections.length === 0 || typeof IntersectionObserver === 'undefined') {
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id)
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.25, 0.5] }
+    )
+
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
   }, [])
 
   const handleNavClick = (id) => {
@@ -48,10 +66,17 @@ function Navbar({ theme, toggleTheme }) {
     <header
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-purple-100/80 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.04)] py-3'
-          : 'bg-white/60 dark:bg-slate-950/60 backdrop-blur-md border-b border-transparent py-4'
+          ? 'bg-white/85 dark:bg-[#070910]/85 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(15,23,42,0.05)] py-3'
+          : 'bg-white/60 dark:bg-[#070910]/60 backdrop-blur-md border-b border-transparent py-4'
       }`}
     >
+      {/* Top Scroll Progress Bar */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 left-0 h-[2px] bg-gradient-to-r from-purple-600 via-violet-500 to-indigo-500 transition-[width] duration-150"
+        style={{ width: `${scrollProgress}%` }}
+      />
+
       <nav className="max-w-7xl mx-auto px-6 flex items-center justify-between">
         {/* Brand Logo */}
         <a
@@ -59,8 +84,8 @@ function Navbar({ theme, toggleTheme }) {
           onClick={() => handleNavClick('home')}
           className="group flex items-center gap-2.5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white"
         >
-          <span className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-violet-700 text-white shadow-md shadow-purple-500/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-300">
-            <Code2 size={21} strokeWidth={2.3} />
+          <span className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-500/25 group-hover:scale-105 group-hover:rotate-3 transition-all duration-300">
+            <Code2 size={20} strokeWidth={2.3} />
           </span>
           <span>
             {profile.shortName}
@@ -71,7 +96,7 @@ function Navbar({ theme, toggleTheme }) {
         </a>
 
         {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center gap-1 bg-slate-50/90 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-800 px-2 py-1.5 rounded-full">
+        <div className="hidden lg:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 px-2 py-1.5 rounded-full">
           {navLinks.map((link) => {
             const isActive = activeSection === link.id
             return (
@@ -81,7 +106,7 @@ function Navbar({ theme, toggleTheme }) {
                 onClick={() => handleNavClick(link.id)}
                 className={`relative px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-300 ${
                   isActive
-                    ? 'text-purple-700 dark:text-purple-300 bg-white dark:bg-slate-800 shadow-sm font-semibold'
+                    ? 'text-purple-700 dark:text-purple-300 bg-white dark:bg-slate-800 shadow-xs font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
                 }`}
               >
@@ -100,23 +125,22 @@ function Navbar({ theme, toggleTheme }) {
             type="button"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            className="p-2.5 rounded-full text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 transition-all duration-200 cursor-pointer"
+            className="p-2.5 rounded-full text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 transition-all duration-200 cursor-pointer"
           >
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
-          <a
-            href={profile.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md shadow-purple-600/20 hover:shadow-lg hover:shadow-purple-600/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
+          <button
+            type="button"
+            onClick={() => onDownloadResume('Navbar')}
+            className="group inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md shadow-purple-600/20 hover:shadow-lg hover:shadow-purple-600/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
           >
             <Download
               size={16}
               className="group-hover:translate-y-0.5 transition-transform duration-300"
             />
             <span>Resume</span>
-          </a>
+          </button>
         </div>
 
         {/* Mobile Controls */}
@@ -144,10 +168,10 @@ function Navbar({ theme, toggleTheme }) {
       {/* Mobile Navigation Drawer */}
       <div
         className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-          isOpen ? 'max-h-[480px] opacity-100' : 'max-h-0 opacity-0'
+          isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
-        <div className="bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-t border-purple-100/70 dark:border-slate-800 px-6 pt-4 pb-6 shadow-xl">
+        <div className="bg-white/95 dark:bg-[#070910]/95 backdrop-blur-xl border-t border-slate-200/70 dark:border-slate-800 px-6 pt-4 pb-6 shadow-xl">
           <div className="flex flex-col gap-1.5">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id
@@ -171,16 +195,17 @@ function Navbar({ theme, toggleTheme }) {
             })}
 
             <div className="pt-3 mt-2 border-t border-slate-100 dark:border-slate-800">
-              <a
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-purple-600 to-violet-600 text-white text-sm font-semibold py-3.5 rounded-xl shadow-md shadow-purple-600/20 hover:opacity-95 active:scale-[0.99] transition-all"
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false)
+                  onDownloadResume('Mobile Navbar')
+                }}
+                className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white text-sm font-semibold py-3.5 rounded-xl shadow-md shadow-purple-600/20 hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
               >
                 <Download size={17} />
                 <span>Download Resume</span>
-              </a>
+              </button>
             </div>
           </div>
         </div>

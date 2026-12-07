@@ -1,13 +1,20 @@
-import { Award, BadgeCheck, Trophy, Presentation } from 'lucide-react'
+import { Award, BadgeCheck, Presentation, Trophy } from 'lucide-react'
 import SectionTitle from '../components/SectionTitle'
+import { useInView } from '../hooks/useInView'
 import { certifications, extracurriculars } from '../data/certifications'
 
 const extraIcons = [Presentation, Trophy]
 
 function Certifications() {
+  const [sectionRef, isVisible] = useInView()
+
   return (
-    <section id="certifications" className="py-20 lg:py-28">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="certifications" ref={sectionRef} className="py-20 lg:py-28">
+      <div
+        className={`max-w-7xl mx-auto px-6 transition-all duration-700 ${
+          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+        }`}
+      >
         <SectionTitle
           eyebrow="Credentials & Achievements"
           title="Certifications & Activities"
@@ -48,8 +55,17 @@ function Certifications() {
         </div>
 
         {/* Extra-Curricular Activities */}
-        <div className="bg-gradient-to-br from-purple-600 via-violet-600 to-indigo-700 rounded-3xl p-7 sm:p-10 text-white shadow-xl shadow-purple-700/15">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-7">
+        <div className="relative overflow-hidden bg-gradient-to-br from-purple-600 via-violet-600 to-indigo-700 rounded-3xl p-7 sm:p-10 text-white shadow-xl shadow-purple-700/15">
+          <div
+            className="absolute inset-0 opacity-15 pointer-events-none"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(255,255,255,0.8) 1px, transparent 1px)',
+              backgroundSize: '22px 22px',
+            }}
+          />
+
+          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-7">
             <div>
               <p className="text-xs font-mono uppercase tracking-[0.18em] text-purple-200">
                 Beyond Academics
@@ -60,7 +76,7 @@ function Certifications() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="relative grid grid-cols-1 md:grid-cols-2 gap-5">
             {extracurriculars.map((item, idx) => {
               const Icon = extraIcons[idx % extraIcons.length]
               return (

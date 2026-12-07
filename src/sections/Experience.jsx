@@ -1,11 +1,18 @@
 import { Briefcase, Calendar, CheckCircle2 } from 'lucide-react'
 import SectionTitle from '../components/SectionTitle'
+import { useInView } from '../hooks/useInView'
 import { experiences } from '../data/experience'
 
 function Experience() {
+  const [sectionRef, isVisible] = useInView()
+
   return (
-    <section id="experience" className="py-20 lg:py-28">
-      <div className="max-w-5xl mx-auto px-6">
+    <section id="experience" ref={sectionRef} className="py-20 lg:py-28">
+      <div
+        className={`max-w-5xl mx-auto px-6 transition-all duration-700 ${
+          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+        }`}
+      >
         <SectionTitle
           eyebrow="Career Journey"
           title="Internship Experience"
@@ -41,7 +48,7 @@ function Experience() {
                         </span>
                       )}
                     </div>
-                    <p className="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-purple-600 dark:text-purple-400">
+                    <p className="inline-flex flex-wrap items-center gap-2 text-sm sm:text-base font-semibold text-purple-600 dark:text-purple-400">
                       <Briefcase size={16} />
                       <span>{exp.role}</span>
                       <span className="text-slate-300 dark:text-slate-700">·</span>

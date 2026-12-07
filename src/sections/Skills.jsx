@@ -1,19 +1,26 @@
 import { useState } from 'react'
 import SectionTitle from '../components/SectionTitle'
 import SkillCard from '../components/SkillCard'
+import { useInView } from '../hooks/useInView'
 import { skillCategories } from '../data/skills'
 
+const totalSkillCount = skillCategories.reduce(
+  (acc, cat) => acc + cat.skills.length,
+  0
+)
+
 const filterTabs = [
-  { id: 'all', label: 'All Skills' },
-  { id: 'languages', label: 'Languages' },
-  { id: 'frontend', label: 'Frontend' },
-  { id: 'backend', label: 'Backend' },
-  { id: 'databases', label: 'Databases' },
-  { id: 'tools', label: 'Tools' },
+  { id: 'all', label: 'All Skills', count: totalSkillCount },
+  ...skillCategories.map((cat) => ({
+    id: cat.id,
+    label: cat.title.split(' ')[0],
+    count: cat.skills.length,
+  })),
 ]
 
 function Skills() {
   const [activeFilter, setActiveFilter] = useState('all')
+  const [sectionRef, isVisible] = useInView()
 
   const visibleCategories =
     activeFilter === 'all'
@@ -21,8 +28,12 @@ function Skills() {
       : skillCategories.filter((cat) => cat.id === activeFilter)
 
   return (
-    <section id="skills" className="py-20 lg:py-28">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="skills" ref={sectionRef} className="py-20 lg:py-28">
+      <div
+        className={`max-w-7xl mx-auto px-6 transition-all duration-700 ${
+          isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+        }`}
+      >
         <SectionTitle
           eyebrow="Technical Stack"
           title="Skills & Technologies"
@@ -38,13 +49,22 @@ function Skills() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveFilter(tab.id)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-md shadow-purple-600/20'
-                    : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-purple-300 dark:hover:border-purple-700 hover:text-purple-600 dark:hover:text-purple-400'
+                    ? 'bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-600/20'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-purple-300 dark:hover:border-purple-700 hover:text-purple-600 dark:hover:text-purple-400'
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[11px] font-mono ${
+                    isActive
+                      ? 'bg-white/20 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {tab.count}
+                </span>
               </button>
             )
           })}

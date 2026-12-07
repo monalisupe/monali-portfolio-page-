@@ -1,4 +1,4 @@
-import { Code2, Mail, ArrowUp } from 'lucide-react'
+import { ArrowUp, Code2, Download, Mail } from 'lucide-react'
 import { GitHubIcon, LinkedInIcon } from '../assets/icons/SocialIcons'
 import { profile } from '../data/profile'
 
@@ -11,9 +11,9 @@ const quickLinks = [
   { label: 'Contact', href: '#contact' },
 ]
 
-function Footer() {
+function Footer({ onDownloadResume }) {
   return (
-    <footer className="relative border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950">
+    <footer className="relative border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950">
       <div className="max-w-7xl mx-auto px-6 py-12">
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-8 border-b border-slate-200/70 dark:border-slate-800/80">
           {/* Brand */}
@@ -22,7 +22,7 @@ function Footer() {
               href="#home"
               className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white"
             >
-              <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-violet-700 text-white shadow-sm">
+              <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 via-violet-600 to-indigo-600 text-white shadow-sm">
                 <Code2 size={18} strokeWidth={2.3} />
               </span>
               <span>
@@ -46,6 +46,14 @@ function Footer() {
                 {link.label}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => onDownloadResume('Footer')}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+            >
+              <Download size={14} />
+              <span>Resume</span>
+            </button>
           </div>
 
           {/* Socials + Back to Top */}
@@ -78,7 +86,7 @@ function Footer() {
             <a
               href="#home"
               aria-label="Back to top"
-              className="ml-1 p-2.5 rounded-xl bg-purple-600 text-white hover:bg-purple-700 shadow-sm transition-all"
+              className="ml-1 p-2.5 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white hover:opacity-90 shadow-sm transition-all"
             >
               <ArrowUp size={18} />
             </a>
@@ -86,7 +94,9 @@ function Footer() {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <p>© {new Date().getFullYear()} {profile.name}. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {profile.name}. All rights reserved.
+          </p>
           <p>Built with React, Vite &amp; Tailwind CSS</p>
         </div>
       </div>

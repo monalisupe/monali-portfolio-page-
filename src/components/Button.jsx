@@ -1,10 +1,10 @@
 const variantStyles = {
   primary:
-    'bg-gradient-to-r from-purple-600 to-violet-600 text-white shadow-md shadow-purple-600/20 hover:shadow-lg hover:shadow-purple-600/30 hover:-translate-y-0.5 active:translate-y-0',
+    'bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-600/20 hover:shadow-lg hover:shadow-purple-600/30 hover:-translate-y-0.5 active:translate-y-0',
   secondary:
-    'bg-purple-50 text-purple-700 border border-purple-200/80 hover:bg-purple-100/80 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800/70 dark:hover:bg-purple-900/50',
+    'bg-purple-50 text-purple-700 border border-purple-200/80 hover:bg-purple-100/80 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70 dark:hover:bg-purple-900/50',
   outline:
-    'bg-white text-slate-800 border border-slate-200 hover:border-purple-300 hover:text-purple-700 hover:bg-purple-50/40 dark:bg-slate-900/70 dark:text-slate-100 dark:border-slate-700 dark:hover:border-purple-500/60 dark:hover:text-purple-300',
+    'bg-white text-slate-800 border border-slate-200/90 hover:border-purple-300 hover:text-purple-700 hover:bg-purple-50/40 dark:bg-slate-900/80 dark:text-slate-100 dark:border-slate-700/80 dark:hover:border-purple-500/60 dark:hover:text-purple-300 shadow-2xs',
   ghost:
     'text-slate-600 hover:text-purple-600 hover:bg-purple-50/60 dark:text-slate-300 dark:hover:text-purple-300 dark:hover:bg-purple-950/40',
 }
@@ -24,12 +24,15 @@ function Button({
   target,
   rel,
   type = 'button',
+  disabled = false,
   onClick,
   ...rest
 }) {
-  const baseClasses = `inline-flex items-center justify-center font-semibold rounded-full transition-all duration-300 cursor-pointer select-none ${
-    variantStyles[variant] || variantStyles.primary
-  } ${sizeStyles[size] || sizeStyles.md} ${className}`
+  const baseClasses = `inline-flex items-center justify-center font-semibold rounded-full transition-all duration-300 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 ${
+    disabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'cursor-pointer'
+  } ${variantStyles[variant] || variantStyles.primary} ${
+    sizeStyles[size] || sizeStyles.md
+  } ${className}`
 
   if (href) {
     return (
@@ -47,7 +50,13 @@ function Button({
   }
 
   return (
-    <button type={type} onClick={onClick} className={baseClasses} {...rest}>
+    <button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      className={baseClasses}
+      {...rest}
+    >
       {children}
     </button>
   )
