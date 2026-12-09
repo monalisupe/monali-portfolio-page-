@@ -1,6 +1,6 @@
 export const profile = {
   name: 'Monali Supe',
-  shortName: 'Mona',
+  shortName: 'MONALI',
   role: 'Full-Stack & AI Software Developer',
   tagline: 'Building scalable web applications & NLP-powered solutions.',
   summary:

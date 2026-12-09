@@ -63,7 +63,7 @@ function Footer({ onDownloadResume }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 transition-all"
+              className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 hover:-translate-y-0.5 transition-all"
             >
               <GitHubIcon size={18} />
             </a>
@@ -72,21 +72,22 @@ function Footer({ onDownloadResume }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 transition-all"
+              className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 hover:-translate-y-0.5 transition-all"
             >
               <LinkedInIcon size={18} />
             </a>
             <a
-              href={profile.socials.email}
-              aria-label="Email"
-              className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 transition-all"
+              href="#contact"
+              aria-label="Contact via Email"
+              title="Send an email to Monali"
+              className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 hover:-translate-y-0.5 transition-all"
             >
               <Mail size={18} />
             </a>
             <a
               href="#home"
               aria-label="Back to top"
-              className="ml-1 p-2.5 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white hover:opacity-90 shadow-sm transition-all"
+              className="ml-1 p-2.5 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white hover:opacity-95 hover:-translate-y-0.5 shadow-sm transition-all"
             >
               <ArrowUp size={18} />
             </a>

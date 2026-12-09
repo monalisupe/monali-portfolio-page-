@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Code2, Download, Moon, Sun, Menu, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Code2, Command, Download, Menu, Moon, Search, Sun, X } from 'lucide-react'
 import { profile } from '../data/profile'
 
 const navLinks = [
@@ -12,11 +12,35 @@ const navLinks = [
   { name: 'Contact', id: 'contact' },
 ]
 
-function Navbar({ theme, toggleTheme, onDownloadResume }) {
+function Navbar({ theme, toggleTheme, onDownloadResume, onOpenCommandPalette }) {
   const [isOpen, setIsOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
   const [activeSection, setActiveSection] = useState('home')
+  const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0 })
+  const navContainerRef = useRef(null)
+  const linkRefs = useRef({})
+
+  const updatePill = useCallback((sectionId) => {
+    const container = navContainerRef.current
+    const activeEl = linkRefs.current[sectionId]
+    if (!container || !activeEl) return
+    setPillStyle({
+      left: activeEl.offsetLeft,
+      width: activeEl.offsetWidth,
+      opacity: 1,
+    })
+  }, [])
+
+  useEffect(() => {
+    const frameId = requestAnimationFrame(() => updatePill(activeSection))
+    const handleResize = () => updatePill(activeSection)
+    window.addEventListener('resize', handleResize)
+    return () => {
+      cancelAnimationFrame(frameId)
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [activeSection, updatePill])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -73,7 +97,7 @@ function Navbar({ theme, toggleTheme, onDownloadResume }) {
       {/* Top Scroll Progress Bar */}
       <div
         aria-hidden="true"
-        className="absolute top-0 left-0 h-[2px] bg-gradient-to-r from-purple-600 via-violet-500 to-indigo-500 transition-[width] duration-150"
+        className="absolute top-0 left-0 h-[2.5px] bg-gradient-to-r from-purple-600 via-violet-500 to-indigo-500 transition-[width] duration-150 shadow-[0_0_10px_rgba(139,92,246,0.6)]"
         style={{ width: `${scrollProgress}%` }}
       />
 
@@ -95,45 +119,73 @@ function Navbar({ theme, toggleTheme, onDownloadResume }) {
           </span>
         </a>
 
-        {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 px-2 py-1.5 rounded-full">
+        {/* Desktop Navigation with Sliding Pill */}
+        <div
+          ref={navContainerRef}
+          className="relative hidden lg:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 px-2 py-1.5 rounded-full"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute top-1.5 bottom-1.5 rounded-full bg-white dark:bg-slate-800 shadow-xs border border-purple-100/80 dark:border-purple-500/20 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+            style={{
+              left: `${pillStyle.left}px`,
+              width: `${pillStyle.width}px`,
+              opacity: pillStyle.opacity,
+            }}
+          />
           {navLinks.map((link) => {
             const isActive = activeSection === link.id
             return (
               <a
                 key={link.id}
+                ref={(el) => {
+                  linkRefs.current[link.id] = el
+                }}
                 href={`#${link.id}`}
                 onClick={() => handleNavClick(link.id)}
-                className={`relative px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-300 ${
+                className={`relative z-10 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors duration-300 ${
                   isActive
-                    ? 'text-purple-700 dark:text-purple-300 bg-white dark:bg-slate-800 shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
+                    ? 'text-purple-700 dark:text-purple-300 font-semibold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300'
                 }`}
               >
                 {link.name}
-                {isActive && (
-                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-purple-600 dark:bg-purple-400" />
-                )}
               </a>
             )
           })}
         </div>
 
         {/* Desktop Actions */}
-        <div className="hidden lg:flex items-center gap-2.5">
+        <div className="hidden lg:flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label="Open quick navigation (Ctrl+K)"
+            title="Quick Jump (Ctrl+K)"
+            className="group inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 transition-all duration-200 cursor-pointer"
+          >
+            <Search size={14} className="group-hover:scale-110 transition-transform" />
+            <span className="hidden xl:inline">Jump</span>
+            <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-mono text-slate-400">
+              <Command size={10} />K
+            </kbd>
+          </button>
+
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            className="p-2.5 rounded-full text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 transition-all duration-200 cursor-pointer"
+            className="group p-2.5 rounded-full text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:text-purple-600 dark:hover:text-purple-400 hover:border-purple-200 dark:hover:border-purple-700 active:scale-90 transition-all duration-200 cursor-pointer"
           >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            <span className="block transition-transform duration-300 group-hover:rotate-12">
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => onDownloadResume('Navbar')}
-            className="group inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md shadow-purple-600/20 hover:shadow-lg hover:shadow-purple-600/30 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
+            className="btn-shine group inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md shadow-purple-600/20 hover:shadow-lg hover:shadow-purple-600/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] transition-all duration-300 cursor-pointer"
           >
             <Download
               size={16}
@@ -144,12 +196,20 @@ function Navbar({ theme, toggleTheme, onDownloadResume }) {
         </div>
 
         {/* Mobile Controls */}
-        <div className="flex lg:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label="Open quick navigation"
+            className="p-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
+          >
+            <Search size={19} />
+          </button>
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            className="p-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            className="p-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-slate-800 active:scale-90 transition-all cursor-pointer"
           >
             {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
           </button>
@@ -160,7 +220,9 @@ function Navbar({ theme, toggleTheme, onDownloadResume }) {
             aria-expanded={isOpen}
             className="p-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-slate-800 border border-transparent hover:border-purple-100 dark:hover:border-slate-700 transition-all cursor-pointer"
           >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
+            <span className="block transition-transform duration-200">
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
+            </span>
           </button>
         </div>
       </nav>
@@ -173,14 +235,17 @@ function Navbar({ theme, toggleTheme, onDownloadResume }) {
       >
         <div className="bg-white/95 dark:bg-[#070910]/95 backdrop-blur-xl border-t border-slate-200/70 dark:border-slate-800 px-6 pt-4 pb-6 shadow-xl">
           <div className="flex flex-col gap-1.5">
-            {navLinks.map((link) => {
+            {navLinks.map((link, idx) => {
               const isActive = activeSection === link.id
               return (
                 <a
                   key={link.id}
                   href={`#${link.id}`}
                   onClick={() => handleNavClick(link.id)}
+                  style={{ transitionDelay: isOpen ? `${idx * 35}ms` : '0ms' }}
                   className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+                    isOpen ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'
+                  } ${
                     isActive
                       ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-semibold border border-purple-100 dark:border-purple-800/60'
                       : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 hover:text-purple-600'

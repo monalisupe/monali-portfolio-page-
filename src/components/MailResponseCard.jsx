@@ -1,19 +1,31 @@
 import { useState } from 'react'
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   Clock,
   Copy,
   ExternalLink,
+  Mail,
   MailCheck,
   RotateCcw,
+  Send,
 } from 'lucide-react'
 import Button from './Button'
 import { profile } from '../data/profile'
 
-function MailResponseCard({ result, mailtoHref, onReset, onCopy }) {
+function MailResponseCard({
+  result,
+  mailtoHref,
+  gmailHref,
+  onReset,
+  onSendAnother,
+  onStandardSubmit,
+  onCopy,
+}) {
   const [copiedReply, setCopiedReply] = useState(false)
-  const { delivered, autoReplySent, needsActivation, responseMail } = result
+  const { delivered, autoReplySent, needsActivation, error, responseMail } =
+    result
 
   const handleCopyReply = async () => {
     try {
@@ -33,7 +45,7 @@ function MailResponseCard({ result, mailtoHref, onReset, onCopy }) {
         className={`px-6 py-4 border-b flex flex-wrap items-center justify-between gap-3 ${
           delivered
             ? 'bg-emerald-50/80 dark:bg-emerald-950/35 border-emerald-200/80 dark:border-emerald-800/50'
-            : 'bg-purple-50/80 dark:bg-purple-950/35 border-purple-200/80 dark:border-purple-800/50'
+            : 'bg-amber-50/90 dark:bg-amber-950/35 border-amber-200/80 dark:border-amber-800/50'
         }`}
       >
         <div className="flex items-center gap-2.5">
@@ -41,25 +53,30 @@ function MailResponseCard({ result, mailtoHref, onReset, onCopy }) {
             className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
               delivered
                 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                : 'bg-purple-500/15 text-purple-600 dark:text-purple-400'
+                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
             }`}
           >
-            <MailCheck size={18} />
+            {delivered ? <MailCheck size={18} /> : <AlertTriangle size={18} />}
           </div>
           <div>
             <p className="text-sm font-bold text-slate-900 dark:text-white">
               {delivered
                 ? autoReplySent
-                  ? 'Message Delivered · Response Mail Sent'
-                  : 'Message Delivered to Monali'
-                : 'Auto-Response Mail Preview'}
+                  ? 'Message Delivered · Auto-Reply Sent'
+                  : `Message Delivered to ${profile.email}`
+                : needsActivation
+                  ? 'One-Time Email Activation Needed'
+                  : 'Could Not Deliver Automatically'}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {delivered
-                ? `Confirmation response addressed to ${responseMail.toEmail}`
+                ? autoReplySent
+                  ? `Confirmation response sent to ${responseMail.toEmail}.`
+                  : `Receipt generated below — ${profile.shortName} will reply to ${responseMail.toEmail} within 24 hours.`
                 : needsActivation
-                  ? 'Email endpoint awaiting one-time inbox activation — use "Open in Email App" below to send immediately.'
-                  : 'Preview of your confirmation mail response (use "Open in Email App" if offline).'}
+                  ? `Check ${profile.email} (Inbox & Spam) for FormSubmit's "Activate Form" link, or send directly via Gmail below.`
+                  : error ||
+                    'Use "Open in Gmail" or "Open in Email App" below to send immediately.'}
             </p>
           </div>
         </div>
@@ -68,13 +85,61 @@ function MailResponseCard({ result, mailtoHref, onReset, onCopy }) {
           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold ${
             delivered
               ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300'
-              : 'bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300'
+              : 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300'
           }`}
         >
-          <CheckCircle2 size={13} />
-          {delivered ? 'Sent' : 'Mail Preview'}
+          {delivered ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}
+          {delivered ? 'Delivered' : 'Action Needed'}
         </span>
       </div>
+
+      {/* Troubleshooting Callout when NOT delivered */}
+      {!delivered && (
+        <div className="px-6 py-4 bg-amber-50/50 dark:bg-amber-950/20 border-b border-amber-200/60 dark:border-amber-800/40 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed max-w-xl">
+            {needsActivation ? (
+              <>
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  Why didn&apos;t it arrive yet?
+                </span>{' '}
+                FormSubmit holds the very first message until you click{' '}
+                <span className="font-semibold">Activate Form</span> in the
+                verification mail sent to{' '}
+                <span className="font-mono">{profile.email}</span> (check
+                Spam/Promotions). You can also trigger activation or send right
+                now using the buttons here:
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  Send directly without waiting:
+                </span>{' '}
+                Your message is preserved. Open it pre-filled in Gmail Web, your
+                default Email App, or submit via FormSubmit&apos;s direct page.
+              </>
+            )}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button href={gmailHref} target="_blank" size="sm">
+              <Mail size={14} />
+              <span>Send via Gmail</span>
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={onStandardSubmit}
+            >
+              <Send size={14} />
+              <span>Direct FormSubmit</span>
+            </Button>
+            <Button href={mailtoHref} variant="outline" size="sm">
+              <ExternalLink size={14} />
+              <span>Email App</span>
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Email Header Metadata */}
       <div className="px-6 py-4 bg-slate-50/80 dark:bg-slate-950/60 border-b border-slate-200/70 dark:border-slate-800 space-y-2 text-xs sm:text-sm">
@@ -154,10 +219,17 @@ function MailResponseCard({ result, mailtoHref, onReset, onCopy }) {
       {/* Actions Footer */}
       <div className="px-6 py-4 bg-slate-50/70 dark:bg-slate-950/50 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="primary" size="sm" onClick={onReset}>
-            <RotateCcw size={14} />
-            <span>Send Another Message</span>
-          </Button>
+          {delivered ? (
+            <Button variant="primary" size="sm" onClick={onSendAnother}>
+              <RotateCcw size={14} />
+              <span>Send Another Message</span>
+            </Button>
+          ) : (
+            <Button variant="primary" size="sm" onClick={onReset}>
+              <RotateCcw size={14} />
+              <span>Edit &amp; Retry</span>
+            </Button>
+          )}
           <Button variant="outline" size="sm" onClick={handleCopyReply}>
             {copiedReply ? (
               <Check size={14} className="text-emerald-500" />
@@ -168,10 +240,10 @@ function MailResponseCard({ result, mailtoHref, onReset, onCopy }) {
           </Button>
         </div>
 
-        {!delivered && (
-          <Button href={mailtoHref} variant="secondary" size="sm">
+        {delivered && (
+          <Button href={gmailHref} target="_blank" variant="ghost" size="sm">
             <ExternalLink size={14} />
-            <span>Open in Email App</span>
+            <span>Open Gmail</span>
           </Button>
         )}
       </div>

@@ -1,12 +1,12 @@
 const variantStyles = {
   primary:
-    'bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-600/20 hover:shadow-lg hover:shadow-purple-600/30 hover:-translate-y-0.5 active:translate-y-0',
+    'btn-shine bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-600 text-white shadow-md shadow-purple-600/20 hover:shadow-xl hover:shadow-purple-600/35 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]',
   secondary:
-    'bg-purple-50 text-purple-700 border border-purple-200/80 hover:bg-purple-100/80 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70 dark:hover:bg-purple-900/50',
+    'bg-purple-50 text-purple-700 border border-purple-200/80 hover:bg-purple-100/80 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70 dark:hover:bg-purple-900/50',
   outline:
-    'bg-white text-slate-800 border border-slate-200/90 hover:border-purple-300 hover:text-purple-700 hover:bg-purple-50/40 dark:bg-slate-900/80 dark:text-slate-100 dark:border-slate-700/80 dark:hover:border-purple-500/60 dark:hover:text-purple-300 shadow-2xs',
+    'bg-white text-slate-800 border border-slate-200/90 hover:border-purple-300 hover:text-purple-700 hover:bg-purple-50/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] dark:bg-slate-900/80 dark:text-slate-100 dark:border-slate-700/80 dark:hover:border-purple-500/60 dark:hover:text-purple-300 shadow-2xs',
   ghost:
-    'text-slate-600 hover:text-purple-600 hover:bg-purple-50/60 dark:text-slate-300 dark:hover:text-purple-300 dark:hover:bg-purple-950/40',
+    'text-slate-600 hover:text-purple-600 hover:bg-purple-50/60 active:scale-[0.97] dark:text-slate-300 dark:hover:text-purple-300 dark:hover:bg-purple-950/40',
 }
 
 const sizeStyles = {

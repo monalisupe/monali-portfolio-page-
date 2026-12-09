@@ -25,14 +25,14 @@ function ResumeModal({ isOpen, onClose, onDownload }) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-slide-up-fade"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="resume-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl h-[86vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
+        className="relative w-full max-w-4xl h-[86vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-modal-panel"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
